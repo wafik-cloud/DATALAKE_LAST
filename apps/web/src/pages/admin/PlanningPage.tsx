@@ -1,4 +1,4 @@
-import { Can } from '../../lib/auth';
+import { Can, useAuth } from '../../lib/auth';
 import { useEffect, useMemo, useState } from 'react';
 import '../../styles/dailyAutomation.css';
 import {
@@ -78,6 +78,7 @@ function statusMeta(status: MonthSummary['status']) {
 }
 
 export default function PlanningPage() {
+  const { can } = useAuth();
   const [loading, setLoading] = useState(true);
   const [months, setMonths] = useState<MonthSummary[]>([]);
   const [years, setYears] = useState<number[]>([]);
@@ -463,7 +464,7 @@ export default function PlanningPage() {
                       </div>
                     </td>
                     <td>
-                      {month.canEditInterval ? (
+                      {month.canEditInterval && can('planning.manage') ? (
                         <div className="interval-editor">
                           <select
                             className="interval-select"

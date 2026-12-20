@@ -1,0 +1,8 @@
+:5173 {
+    redir {$SIHFISH_ORIGIN}/ouvrir/datalake 302
+}
+:8080 {
+    root * /srv
+    try_files {path} /index.html
+    file_server
+}

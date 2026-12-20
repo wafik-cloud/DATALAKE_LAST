@@ -1,0 +1,20 @@
+services:
+  api:
+    environment:
+      SIHFISH_ORIGIN: ${SIHFISH_ORIGIN:?Origine HTTPS du portail requise}
+    ports: !override
+      - "127.0.0.1:5001:5001"
+    networks:
+      - app-network
+      - sih
+  web:
+    build:
+      dockerfile: Dockerfile.sih
+    environment:
+      SIHFISH_ORIGIN: ${SIHFISH_ORIGIN:?Origine HTTPS du portail requise}
+    networks:
+      - sih
+networks:
+  sih:
+    external: true
+    name: sih-fish_default

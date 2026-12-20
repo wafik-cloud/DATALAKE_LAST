@@ -72,8 +72,8 @@ export default function DashboardPage() {
         subtitle="Couverture, acquisitions et état opérationnel des données PDS"
         actions={(
           <>
-            <Can permission="settings.manage"><button type="button" className="btn" onClick={() => runTest('minio')}>Tester MinIO</button></Can>
-            <Can permission="settings.manage"><button type="button" className="btn" onClick={() => runTest('pelagic')}>Tester Pelagic</button></Can>
+            <Can permission="minio.manage"><button type="button" className="btn" onClick={() => runTest('minio')}>Tester MinIO</button></Can>
+            <Can permission="pelagic.manage"><button type="button" className="btn" onClick={() => runTest('pelagic')}>Tester Pelagic</button></Can>
             <Can permission="imports.run"><button type="button" className="btn primary" onClick={syncNow}><RefreshCw size={14} /> Synchroniser</button></Can>
             <a className="btn" href={data.minio.consoleUrl} target="_blank" rel="noreferrer">Console MinIO <ExternalLink size={13} /></a>
           </>
@@ -135,7 +135,7 @@ export default function DashboardPage() {
               })}
             </div>
           </div> : <p className="dashboard-empty">Les acquisitions apparaîtront après le premier import.</p>}
-          <div className="dashboard-panel-foot"><span><i /> Observations importées</span><a href="/admin/planning">Voir la planification <ArrowUpRight size={13} /></a></div>
+          <div className="dashboard-panel-foot"><span><i /> Observations importées</span><a href={import.meta.env.BASE_URL + 'admin/planning'}>Voir la planification <ArrowUpRight size={13} /></a></div>
         </section>
 
         <section className="dashboard-panel">
@@ -153,7 +153,7 @@ export default function DashboardPage() {
               </div>;
             })}
           </div>
-          <div className="dashboard-panel-foot"><span>Fichiers et aperçus</span><a href="/admin/files">Explorer les fichiers <ArrowUpRight size={13} /></a></div>
+          <div className="dashboard-panel-foot"><span>Fichiers et aperçus</span><a href={import.meta.env.BASE_URL + 'admin/files'}>Explorer les fichiers <ArrowUpRight size={13} /></a></div>
         </section>
       </div>
 

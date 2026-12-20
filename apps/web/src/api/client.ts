@@ -1,10 +1,11 @@
 import axios from 'axios';
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5001';
+export const portal = import.meta.env.BASE_URL === '/datalake/';
+const API_URL = portal ? '/datalake' : import.meta.env.VITE_API_URL || 'http://localhost:5001';
 
 export const api = axios.create({ baseURL: API_URL, withCredentials: true });
 api.interceptors.response.use(response => response, error => {
-  if (error.response?.status === 401 && !window.location.pathname.startsWith('/login') && !error.config?.url?.startsWith('/api/auth/me')) window.location.assign('/login');
+  if (error.response?.status === 401 && !window.location.pathname.startsWith('/login') && !error.config?.url?.startsWith('/api/auth/me')) window.location.assign(portal ? '/ouvrir/datalake' : '/login');
   return Promise.reject(error);
 });
 

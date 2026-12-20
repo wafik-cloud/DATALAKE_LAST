@@ -1,3 +1,4 @@
+import { authenticatePortal } from './middleware/sihFish';
 import express from 'express';
 import cors from 'cors';
 import { authRoutes } from './routes/authRoutes';
@@ -16,10 +17,11 @@ import { startMultiScheduleRegistry } from './services/multiScheduleService';
 
 export const app = express();
 
-const allowedOrigins = (process.env.APP_PUBLIC_URL || 'http://localhost:5173,http://localhost:5174,http://172.16.10.101:5174').split(',').map(s => s.trim());
+const portal = process.env.SIHFISH_ORIGIN;
+const allowedOrigins = portal ? [portal] : (process.env.APP_PUBLIC_URL || 'http://localhost:5173,http://localhost:5174,http://172.16.10.101:5174').split(',').map(s => s.trim());
 app.use(cors({ origin: allowedOrigins, credentials: true }));
 app.use((req, res, next) => {
-  if (!['GET', 'HEAD', 'OPTIONS'].includes(req.method) && req.header('Origin') && !allowedOrigins.includes(req.header('Origin')!)) {
+  if (!['GET', 'HEAD', 'OPTIONS'].includes(req.method) && (portal || req.header('Origin')) && !allowedOrigins.includes(req.header('Origin')!)) {
     res.status(403).json({ error: 'Origine non autorisée' }); return;
   }
   next();
@@ -30,12 +32,17 @@ app.get('/health', (_req, res) => {
   res.json({ status: 'ok', service: 'datalake-last-api', version: '0.3.0' });
 });
 
-app.use('/api/auth', authRoutes);
-app.use('/api/admin', authenticate, recordActivity, (_req, res, next) => {
+if (portal) {
+  app.get('/api/auth/me', authenticatePortal, (_req, res) => res.json(res.locals.user));
+  app.post('/api/auth/activity', authenticatePortal, recordActivity, (_req, res) => res.sendStatus(204));
+} else {
+  app.use('/api/auth', authRoutes);
+}
+app.use('/api/admin', portal ? authenticatePortal : authenticate, recordActivity, (_req, res, next) => {
   if (res.locals.user.mustChangePassword) { res.status(403).json({ error: 'Veuillez changer votre mot de passe initial.', code: 'PASSWORD_CHANGE_REQUIRED' }); return; }
   next();
 });
-app.use('/api/admin/access', accessRoutes);
+if (!portal) app.use('/api/admin/access', accessRoutes);
 app.use('/api/admin/dashboard', dashboardRoutes);
 app.use('/api/admin/storage', storageRoutes);
 app.use('/api/admin/pelagic', pelagicRoutes);

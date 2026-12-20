@@ -40,8 +40,15 @@ export function recordActivity(req: Request, res: Response, next: NextFunction) 
 export function requireAdmin(req: Request, res: Response, next: NextFunction): void {
   const user = res.locals.user;
   if (!user) { res.status(401).json({ error: 'Connexion requise' }); return; }
-  const needed = requiredPermissions(req.baseUrl.replace('/api/admin', '') + req.path, req.method);
-  const sharedRead = req.method === 'GET' && ((req.baseUrl.endsWith('/pelagic') && req.path === '/settings' && user.permissions.includes('sync')) || (req.baseUrl.endsWith('/pelagic') && req.path === '/jobs' && user.permissions.includes('planning')));
+  const path = (req.baseUrl.slice('/api/admin'.length) + req.path).toLowerCase().replace(/\/+$/, '');
+  const needed = requiredPermissions(path, req.method);
+  if (user.portal) {
+    if (needed.includes('settings.manage')) needed[1] = needed[0] + '.manage';
+    if (path === '/storage/objects/content') needed.push('files.download');
+    if (needed.includes('planning.manage') && req.method === 'POST') needed[1] = 'planning.create';
+    if (needed.includes('planning.manage') && req.method === 'DELETE') needed[1] = 'planning.delete';
+  }
+  const sharedRead = !user.portal && req.method === 'GET' && ((req.baseUrl.endsWith('/pelagic') && req.path === '/settings' && user.permissions.includes('sync')) || (req.baseUrl.endsWith('/pelagic') && req.path === '/jobs' && user.permissions.includes('planning')));
   if (user.isAdmin || sharedRead || needed.every(p => user.permissions.includes(p))) { next(); return; }
   res.status(403).json({ error: 'Vous ne disposez pas des droits nécessaires pour cette action.' });
 }

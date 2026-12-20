@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
-import { api } from '../api/client';
+import axios from 'axios';
+import { api, portal } from '../api/client';
 import { useAuth, screenPermissions } from '../lib/auth';
 import type { LucideIcon } from 'lucide-react';
 import { NavLink, Outlet, useNavigate, useLocation } from 'react-router-dom';
@@ -80,7 +81,7 @@ export default function AdminLayout() {
       <header className="erp-topbar">
         <div className="erp-topbar-left">
           <div className="erp-app-logo">
-            <img src="/inrh-logo-white.png" alt="INRH" className="erp-logo-img" />
+            <img src={import.meta.env.BASE_URL + 'inrh-logo-white.png'} alt="INRH" className="erp-logo-img" />
             <div>
               <strong>DATALAKE</strong>
               <small>INRH — Données halieutiques</small>
@@ -100,6 +101,7 @@ export default function AdminLayout() {
           </nav>
         </div>
         <div className="erp-topbar-right">
+          {portal && <a className="erp-password-link" href="/">SIH-FISH</a>}
           <span className="erp-user-badge">{account?.name}</span>
           <NavLink to="/admin/account" className="erp-password-link">
             <KeyRound size={15} aria-hidden="true" />
@@ -110,6 +112,12 @@ export default function AdminLayout() {
             className="erp-icon-btn"
             title="Déconnexion"
             onClick={async () => {
+              if (portal) {
+                const { data } = await axios.get('/api/moi');
+                await axios.post('/api/deconnexion', {}, { headers: { 'X-SIH-CSRF': data.csrf } });
+                window.location.replace('/');
+                return;
+              }
               await api.post('/api/auth/logout');
               await refresh();
               navigate('/login');

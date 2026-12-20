@@ -1,0 +1,24 @@
+# Production only. Refuse missing bind paths instead of creating empty datasets.
+services:
+  postgres:
+    volumes:
+      - type: bind
+        source: ${DATALAKE_POSTGRES_DATA_DIR:?Répertoire PostgreSQL requis}
+        target: /var/lib/postgresql/data
+        bind:
+          create_host_path: false
+  minio:
+    volumes:
+      - type: bind
+        source: ${DATALAKE_MINIO_DATA_DIR:?Répertoire MinIO requis}
+        target: /data
+        bind:
+          create_host_path: false
+  api:
+    volumes:
+      - type: bind
+        source: ${DATALAKE_ROOT_DIR:?Volume IMPORT PDS requis}
+        target: /datalake
+        read_only: true
+        bind:
+          create_host_path: false

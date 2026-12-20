@@ -8,7 +8,7 @@ interface InrhBrandProps {
 export default function InrhBrand({
   variant = 'sidebar',
   showSubtitle = true,
-  title = 'DATALAKE',
+  title = 'IMPORT PDS',
   subtitle = 'Plateforme de données halieutiques',
 }: InrhBrandProps) {
   const isLogin = variant === 'login';

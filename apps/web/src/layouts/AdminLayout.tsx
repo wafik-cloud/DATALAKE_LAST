@@ -66,7 +66,7 @@ function pageTitle(pathname: string): string {
     '/admin/pelagic': 'Configuration Pelagic',
     '/admin/maintenance': 'Maintenance serveur',
   };
-  return map[pathname] || 'DATALAKE';
+  return map[pathname] || 'IMPORT PDS';
 }
 
 export default function AdminLayout() {
@@ -83,7 +83,7 @@ export default function AdminLayout() {
           <div className="erp-app-logo">
             <img src={import.meta.env.BASE_URL + 'inrh-logo-white.png'} alt="INRH" className="erp-logo-img" />
             <div>
-              <strong>DATALAKE</strong>
+              <strong>IMPORT PDS</strong>
               <small>INRH — Données halieutiques</small>
             </div>
           </div>

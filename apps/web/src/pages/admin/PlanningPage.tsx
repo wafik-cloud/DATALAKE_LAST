@@ -1,5 +1,6 @@
 import { Can, useAuth } from '../../lib/auth';
-import { useEffect, useMemo, useState } from 'react';
+import { ImportActivity, inMonth, useImportActivity } from '../../components/ImportActivity';
+import { useEffect, useMemo, useState, useRef } from 'react';
 import '../../styles/dailyAutomation.css';
 import {
   CalendarClock,
@@ -79,6 +80,8 @@ function statusMeta(status: MonthSummary['status']) {
 
 export default function PlanningPage() {
   const { can } = useAuth();
+  const activity = useImportActivity(can('jobs'));
+  const generation = useRef(0);
   const [loading, setLoading] = useState(true);
   const [months, setMonths] = useState<MonthSummary[]>([]);
   const [years, setYears] = useState<number[]>([]);
@@ -98,12 +101,14 @@ export default function PlanningPage() {
   const [scheduleError, setScheduleError] = useState<string | null>(null);
 
   async function load() {
+    const request = ++generation.current;
     setLoading(true);
     try {
       const [monthsResult, scheduleResult] = await Promise.allSettled([
         adminApi.pelagicMonths(),
         adminApi.pelagicSchedule(),
       ]);
+      if (request !== generation.current) return;
       if (monthsResult.status === 'fulfilled') {
         const overview = monthsResult.value.data;
         setMonths(overview.months);
@@ -145,17 +150,42 @@ export default function PlanningPage() {
 
   useEffect(() => { load(); }, []);
 
+  // Keep the selected year and any unsaved schedule edits during background refresh.
   useEffect(() => {
-    const active = schedule.runningJobs && schedule.runningJobs > 0;
-    if (!active) return;
-    const timer = window.setInterval(() => { load(); }, 4000);
-    return () => window.clearInterval(timer);
-  }, [schedule.runningJobs]);
+    let disposed = false;
+    let busy = false;
+    async function refreshCoverage() {
+      if (document.hidden || busy || loading || savingIntervalKey) return;
+      const request = generation.current;
+      busy = true;
+      try {
+        const { data } = await adminApi.pelagicMonths();
+        if (disposed || request !== generation.current) return;
+        setMonths(data.months);
+        setYears(data.years);
+        setCoverageError(null);
+      } catch {
+        if (!disposed && request === generation.current) {
+          setCoverageError('Actualisation indisponible. Les chiffres affichés datent de la dernière vérification réussie.');
+        }
+      } finally { busy = false; }
+    }
+    const timer = window.setInterval(refreshCoverage, 30000);
+    document.addEventListener('visibilitychange', refreshCoverage);
+    return () => {
+      disposed = true;
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', refreshCoverage);
+    };
+  }, [loading, savingIntervalKey]);
 
   const filteredMonths = useMemo(() => {
-    if (selectedYear === 'all') return months;
-    return months.filter((month) => month.year === selectedYear);
-  }, [months, selectedYear]);
+    return months.filter(m => selectedYear === 'all' || m.year === selectedYear).map(month =>
+      activity?.active.some(job => inMonth(job, month.key))
+        ? { ...month, status: 'running' as const, canEditInterval: false }
+        : month
+    );
+  }, [months, selectedYear, activity]);
 
   const stats = useMemo(() => {
     const eligible = filteredMonths.filter((month) => month.status !== 'future');
@@ -367,6 +397,7 @@ export default function PlanningPage() {
 
       </section>}
 
+      {activity && <ImportActivity activity={activity} />}
       {!coverageError && <div className="planning-stats fade-in-up">
         <div className="mini-stat success">
           <Gauge size={18} />
@@ -500,7 +531,7 @@ export default function PlanningPage() {
                         <Can permission="imports.run"><button
                           type="button"
                           className="btn sm primary"
-                          disabled={importingKey === month.key || month.status === 'running'}
+                          disabled={Boolean(coverageError) || importingKey === month.key || month.status === 'running'}
                           onClick={() => importMonth(month)}
                         >
                           {importingKey === month.key ? <Loader2 className="spin" size={14} /> : <Play size={14} />}

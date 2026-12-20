@@ -67,3 +67,19 @@
   .daily-automation-stat + .daily-automation-stat { border-left: 0; border-top: 1px solid #e6edf5; }
   .daily-automation-enable-state { display: none; }
 }
+
+.import-activity {
+  display: grid;
+  gap: 7px;
+  padding: 14px 18px;
+  margin: 14px 0;
+  border: 1px solid var(--erp-border);
+  border-left: 4px solid var(--erp-primary);
+  border-radius: var(--radius);
+  background: #f7faff;
+  font-size: 14px;
+  line-height: 1.4;
+}
+.import-activity header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; }
+.import-activity b { color: var(--erp-primary-dark); margin-right: 8px; }
+.import-activity small { color: #495c70; font-size: 13px; }

@@ -48,8 +48,8 @@ export default function App() {
         }
       >
         <Route index element={<Navigate to="/admin" replace />} />
-        <Route path="admin/access" element={<AccessPage />} />
-        <Route path="admin/account" element={portal ? <PortalRedirect to="/compte" /> : <AccountPage />} />
+        <Route path="admin/access" element={portal ? <PortalRedirect to="/" /> : <AccessPage />} />
+        <Route path="admin/account" element={portal ? <PortalRedirect to="/" /> : <AccountPage />} />
         <Route path="admin" element={<DashboardPage />} />
         <Route path="admin/minio" element={<MinioConfigPage />} />
         <Route path="admin/pelagic" element={<PelagicConfigPage />} />

@@ -161,7 +161,7 @@ h1, h2, h3 {
   opacity: 0.9;
 }
 
-.erp-password-link {
+.erp-header-link {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
@@ -173,9 +173,9 @@ h1, h2, h3 {
   white-space: nowrap;
 }
 
-.erp-password-link:hover,
-.erp-password-link:focus-visible,
-.erp-password-link.active {
+.erp-header-link:hover,
+.erp-header-link:focus-visible,
+.erp-header-link.active {
   background: rgba(255, 255, 255, 0.15);
 }
 
